@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OÑAS GYM">
+<meta name="theme-color" content="#0a0a0a">
+<title>OÑAS GYM</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --card: #1a1a1a;
+    --border: #242424;
+    --accent: #d4ff00;
+    --accent2: #ff4d00;
+    --blue: #0088ff;
+    --purple: #9b4dff;
+    --green: #00e676;
+    --text: #f0f0f0;
+    --muted: #444;
+    --muted2: #666;
+    --gold: #ffd700;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+  }
+
+  /* Carbon texture background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 2px,
+        rgba(255,255,255,0.012) 2px,
+        rgba(255,255,255,0.012) 4px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: env(safe-area-inset-top, 0px) 0 0;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 10px;
+  }
+
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--accent);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .logo span {
+    display: block;
+    font-size: 0.55rem;
+    letter-spacing: 3px;
+    color: var(--muted2);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .btn-history {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    font-weight: 600;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-history:active { background: var(--border); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 14px;
+    gap: 6px;
+    padding-bottom: 0;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .tab.active {
+    border-color: var(--border);
+    background: var(--card);
+    color: var(--accent);
+  }
+
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  /* ── CONTENT ── */
+  .content {
+    position: relative;
+    z-index: 1;
+    padding: 16px 14px 100px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-icon { font-size: 2rem; }
+
+  .day-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .day-sub {
+    font-size: 0.7rem;
+    color: var(--muted2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* ── EXERCISE CARD ── */
+  .ex-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .ex-card.has-data { border-color: rgba(212,255,0,0.25); }
+
+  .ex-header {
+    display: flex;
+    align-items: center;
+    padding: 13px 14px;
+    cursor: pointer;
+    gap: 10px;
+  }
+
+  .ex-info { flex: 1; min-width: 0; }
+
+  .ex-name {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ex-note {
+    font-size: 0.68rem;
+    color: var(--muted2);
+    margin-top: 2px;
+    font-style: italic;
+  }
+
+  .ex-pr {
+    font-size: 0.65rem;
+    color: var(--gold);
+    margin-top: 3px;
+    font-weight: 600;
+  }
+
+  .ex-badge {
+    background: rgba(212,255,0,0.12);
+    color: var(--accent);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .ex-chevron {
+    color: var(--muted);
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .ex-card.open .ex-chevron { transform: rotate(180deg); }
+
+  /* ── SETS PANEL ── */
+  .sets-panel {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 14px;
+  }
+  .ex-card.open .sets-panel { display: block; }
+
+  /* Registered sets list */
+  .set-list { margin-bottom: 12px; }
+
+  .set-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .set-num {
+    width: 24px;
+    height: 24px;
+    background: var(--border);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    color: var(--muted2);
+    flex-shrink: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+  }
+
+  .set-weight {
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  .set-reps {
+    font-size: 0.85rem;
+    color: var(--muted2);
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+
+  .set-delete {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 4px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+  .set-delete:active { color: #ff4d4d; }
+
+  /* ── INPUT ROW ── */
+  .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .stepper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    height: 54px;
+  }
+
+  .stepper-btn {
+    width: 38px;
+    height: 100%;
+    background: none;
+    border: none;
+    color: var(--muted2);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .stepper-btn:active { background: rgba(255,255,255,0.06); }
+
+  .stepper-val {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+  }
+
+  .stepper-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .stepper-label {
+    font-size: 0.55rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .btn-save {
+    width: 54px;
+    height: 54px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.1s, background 0.2s;
+    font-weight: 700;
+  }
+  .btn-save:active { transform: scale(0.93); }
+  .btn-save.pr { background: var(--gold); }
+
+  /* ── BOTTOM BAR ── */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: rgba(10,10,10,0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    padding: 12px 18px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .date-pill {
+    font-size: 0.7rem;
+    color: var(--muted2);
+    letter-spacing: 1px;
+    text-transform: capitalize;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.normal {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .toast.pr {
+    background: var(--gold);
+    color: #000;
+    box-shadow: 0 0 30px rgba(255,215,0,0.4);
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 300;
+    display: none;
+    overflow-y: auto;
+    padding: 20px 14px;
+    padding-top: max(20px, env(safe-area-inset-top, 20px));
+  }
+  .modal-overlay.open { display: block; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 580px;
+    margin: 0 auto;
+    padding: 22px 18px;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .modal-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted2);
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .history-empty {
+    text-align: center;
+    color: var(--muted2);
+    font-size: 0.85rem;
+    padding: 40px 0;
+  }
+
+  .history-entry {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+  }
+
+  .history-date {
+    font-size: 0.68rem;
+    color: var(--accent2);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+  }
+
+  .history-ex {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+  }
+
+  .history-ex-name { color: var(--muted2); }
+
+  .history-set-chip {
+    background: var(--card);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    color: var(--accent);
+    font-weight: 600;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  /* Day colors */
+  .day-pecho { color: #ff4d00; }
+  .day-espalda { color: #0088ff; }
+  .day-brazos { color: #00e676; }
+  .day-piernas { color: #9b4dff; }
+
+  .card-pecho { border-left: 3px solid #ff4d00; }
+  .card-espalda { border-left: 3px solid #0088ff; }
+  .card-brazos { border-left: 3px solid #00e676; }
+  .card-piernas { border-left: 3px solid #9b4dff; }
+
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      OÑAS GYM
+      <span>Registro de entrenamiento</span>
+    </div>
+    <button class="btn-history" onclick="openHistory()">📋 Historial</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<!-- CONTENT -->
+<div class="content" id="content"></div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="date-pill" id="dateDisplay"></div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Historial</div>
+      <button class="modal-close" onclick="closeHistory()">✕</button>
+    </div>
+    <div id="historyContent"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const DAYS = [
+  {
+    key: 'pecho',
+    name: 'PECHO & HOMBROS',
+    sub: 'Chest & Shoulders',
+    icon: '💪',
+    colorClass: 'day-pecho',
+    cardClass: 'card-pecho',
+    exercises: [
+      { name: 'Press mancuernas', note: 'Activación · exc. 3s, parada 1s abajo' },
+      { name: 'Press de banca', note: 'Subida progresiva · 1s parada abajo · Top set al fallo' },
+      { name: 'Press inclinado multipower', note: '3×12-10-8' },
+      { name: 'Descendente press inclinado', note: '6×8-12 bajando peso, 2 vueltas' },
+      { name: 'Press vertical + Apertura poleas', note: 'Superserie 3×10/8/8 + 12/12/12' },
+      { name: 'Laterales mancuernas sentado', note: '3×8/12/15' },
+      { name: 'Descendente laterales', note: '10-15-20 bajando 5kg · 30s/15s descanso' },
+      { name: 'Laterales polea baja', note: '2×12 · excéntrica controlada' },
+    ]
+  },
+  {
+    key: 'espalda',
+    name: 'ESPALDA',
+    sub: 'Back',
+    icon: '🏋️',
+    colorClass: 'day-espalda',
+    cardClass: 'card-espalda',
+    exercises: [
+      { name: 'Jalón abierto', note: 'Activación · 1x15, 1x12, 1x10 · luego 2x8' },
+      { name: 'Jalón abierto rest pause', note: '3×6 con 10s descanso entre series' },
+      { name: 'Remo gironda + Pull over', note: 'Superserie · 1s contracción + 12 pull over' },
+      { name: 'Jalón cerrado', note: '3×10/10/8' },
+      { name: 'Remo mancuerna', note: '2×12/10 (1s abajo) + 2×8 + 1×15 al 70%' },
+      { name: 'Hombro posterior máquina', note: '2×12 (1s contracción) + 2×8' },
+    ]
+  },
+  {
+    key: 'brazos',
+    name: 'BRAZOS',
+    sub: 'Arms',
+    icon: '💥',
+    colorClass: 'day-brazos',
+    cardClass: 'card-brazos',
+    exercises: [
+      { name: 'Tirón cuerda tríceps', note: 'Activación 3×15/12/10 · 1s excéntrica' },
+      { name: 'Tirón barra recta tríceps', note: '2×15/12 + 3×10/8/8 · 1s contracción' },
+      { name: 'Fondos máquina + entre bancos', note: 'Superserie 3×12/8/8 + 15 (1s abajo)' },
+      { name: 'Polea tríceps tras nuca', note: '3×15 · estiramiento completo · 30s descanso' },
+      { name: 'Curl mancuerna palmas adelante', note: 'Activación 3×15/12/12' },
+      { name: 'Curl barra Z + Martillo unilateral', note: 'Superserie 3×12+12/10/8' },
+      { name: 'Descendente martillo', note: '3×10/8/6 · mete peso' },
+      { name: 'Curl bíceps máquina', note: '2 descendentes 15/12/10 · 1s contracción en ×10' },
+    ]
+  },
+  {
+    key: 'piernas',
+    name: 'PIERNAS',
+    sub: 'Legs',
+    icon: '🦵',
+    colorClass: 'day-piernas',
+    cardClass: 'card-piernas',
+    exercises: [
+      { name: 'Extensión cuádriceps', note: 'Activación · 1×20 medio, 1×20 completo, 1×15 exc, 1×12 cont' },
+      { name: 'Sentadilla', note: 'Top set progresivo · Back off 70% · Escalar semana a semana' },
+      { name: 'Prensa', note: '3×15/12/10 + descendente · rodillas semiflexionadas' },
+      { name: 'Extensión cuád + Curl femoral sentado', note: 'Superserie 3×12/8/8 + 12' },
+      { name: 'Curl femoral sentado rest pause', note: '2×8+8 con 15s descanso' },
+      { name: 'Femoral tumbado', note: '2 descendentes 15/12/10' },
+      { name: 'Aductores', note: 'Cerrar y abrir 20/15/12' },
+    ]
+  }
+];
+
+const QUOTES = [
+  "YEAH BUDDY! 🔥",
+  "LIGHTWEIGHT BABY! 💪",
+  "AIN'T NOTHIN' BUT A PEANUT!",
+  "ONE MORE REP. THAT'S ALL IT TAKES.",
+  "PAIN IS TEMPORARY. GLORY IS FOREVER.",
+  "GET SOME! 💥",
+  "BEAST MODE: ACTIVATED.",
+  "THAT'S HOW CHAMPIONS ARE MADE.",
+  "ONE SET CLOSER TO GREATNESS.",
+  "EVERYBODY WANNA BE A BODYBUILDER...",
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+
+let currentDay = 0;
+// sets[dayKey][exIndex] = [{weight, reps}]
+let sets = {};
+let prs = {}; // prs[dayKey+exIndex] = maxWeight
+let history = [];
+
+// Load from localStorage
+function loadData() {
+  try {
+    const s = localStorage.getItem('onas_sets');
+    if (s) sets = JSON.parse(s);
+    const p = localStorage.getItem('onas_prs');
+    if (p) prs = JSON.parse(p);
+    const h = localStorage.getItem('onas_history');
+    if (h) history = JSON.parse(h);
+  } catch(e) {}
+}
+
+function saveData() {
+  localStorage.setItem('onas_sets', JSON.stringify(sets));
+  localStorage.setItem('onas_prs', JSON.stringify(prs));
+  localStorage.setItem('onas_history', JSON.stringify(history));
+}
+
+// ── WEIGHTS STATE PER CARD ────────────────────────────────────────────────────
+
+let cardWeights = {}; // cardWeights[dayKey+exIndex] = {weight, reps}
+
+function getCardState(dayKey, exIndex) {
+  const k = dayKey + '_' + exIndex;
+  if (!cardWeights[k]) {
+    // Pre-fill with last used weight
+    const exSets = (sets[dayKey] || [])[exIndex] || [];
+    const lastWeight = exSets.length ? exSets[exSets.length-1].weight : 20;
+    cardWeights[k] = { weight: lastWeight, reps: 10 };
+  }
+  return cardWeights[k];
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+
+function render() {
+  renderTabs();
+  renderContent();
+  renderDate();
+}
+
+function renderTabs() {
+  const day = DAYS[currentDay];
+  document.getElementById('tabs').innerHTML = DAYS.map((d, i) => `
+    <button class="tab ${i === currentDay ? 'active' : ''}" onclick="switchDay(${i})">
+      ${d.icon} ${d.name.split(' ')[0]}
+    </button>
+  `).join('');
+}
+
+function renderContent() {
+  const day = DAYS[currentDay];
+  const daySets = sets[day.key] || {};
+
+  let html = `
+    <div class="day-header">
+      <div class="day-icon">${day.icon}</div>
+      <div>
+        <div class="day-title ${day.colorClass}">${day.name}</div>
+        <div class="day-sub">${day.sub}</div>
+      </div>
+    </div>
+  `;
+
+  day.exercises.forEach((ex, ei) => {
+    const exSets = (daySets[ei] || []);
+    const hasData = exSets.length > 0;
+    const prKey = day.key + '_' + ei;
+    const pr = prs[prKey] || 0;
+    const state = getCardState(day.key, ei);
+    const isOpen = document.querySelector(`.ex-card[data-ei="${ei}"]`)?.classList.contains('open') || false;
+
+    html += `
+      <div class="ex-card ${day.cardClass} ${hasData ? 'has-data' : ''} ${isOpen ? 'open' : ''}" data-ei="${ei}" id="card_${ei}">
+        <div class="ex-header" onclick="toggleCard(${ei})">
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-note">${ex.note}</div>
+            ${pr > 0 ? `<div class="ex-pr">🏆 PR: ${pr} kg</div>` : ''}
+          </div>
+          ${hasData ? `<div class="ex-badge">${exSets.length} sets</div>` : ''}
+          <div class="ex-chevron">▼</div>
+        </div>
+        <div class="sets-panel">
+          <div class="set-list" id="setList_${ei}">
+            ${renderSetList(exSets, ei)}
+          </div>
+          <div class="input-row">
+            <div class="stepper" id="weightStepper_${ei}">
+              <button class="stepper-btn" onclick="adjustWeight(${ei}, -2.5)">−</button>
+              <div class="stepper-val">
+                <div class="stepper-num" id="weightVal_${ei}">${state.weight}</div>
+                <div class="stepper-label">KG</div>
+              </div>
+              <button class="stepper-btn" onclick="adjustWeight(${ei}, 2.5)">+</button>
+            </div>
+            <div class="stepper" id="repsStepper_${ei}">
+              <button class="stepper-btn" onclick="adjustReps(${ei}, -1)">−</button>
+              <div class="stepper-val">
+                <div class="stepper-num" id="repsVal_${ei}">${state.reps}</div>
+                <div class="stepper-label">REPS</div>
+              </div>
+              <button class="stepper-btn" onclick="adjustReps(${ei}, 1)">+</button>
+            </div>
+            <button class="btn-save" onclick="saveSet(${ei})" id="saveBtn_${ei}">✓</button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById('content').innerHTML = html;
+}
+
+function renderSetList(exSets, ei) {
+  if (!exSets.length) return '';
+  return exSets.map((s, si) => `
+    <div class="set-row" id="setRow_${ei}_${si}">
+      <div class="set-num">${si + 1}</div>
+      <div class="set-weight">${s.weight} kg</div>
+      <div class="set-reps">× ${s.reps}</div>
+      <button class="set-delete" onclick="deleteSet(${ei}, ${si})">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderDate() {
+  const now = new Date();
+  document.getElementById('dateDisplay').textContent = now.toLocaleDateString('es-ES', {
+    weekday: 'long', day: 'numeric', month: 'long'
+  });
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────────────────────
+
+function switchDay(i) {
+  currentDay = i;
+  render();
+}
+
+function toggleCard(ei) {
+  const card = document.getElementById('card_' + ei);
+  card.classList.toggle('open');
+}
+
+function adjustWeight(ei, delta) {
+  const day = DAYS[currentDay];
+  const state = getCardState(day.key, ei);
+  state.weight = Math.max(0, Math.round((state.weight + delta) * 10) / 10);
+  document.getElementById('weightVal_' + ei).textContent = state.weight;
+}
+
+function adjustReps(ei, delta) {
+  const day = DAYS[currentDay];
+  const state = getCardState(day.key, ei);
+  state.reps = Math.max(1, state.reps + delta);
+  document.getElementById('repsVal_' + ei).textContent = state.reps;
+}
+
+function saveSet(ei) {
+  const day = DAYS[currentDay];
+  const state = getCardState(day.key, ei);
+
+  if (!sets[day.key]) sets[day.key] = {};
+  if (!sets[day.key][ei]) sets[day.key][ei] = [];
+
+  const prKey = day.key + '_' + ei;
+  const currentPR = prs[prKey] || 0;
+  const isNewPR = state.weight > currentPR;
+
+  if (isNewPR) prs[prKey] = state.weight;
+
+  sets[day.key][ei].push({ weight: state.weight, reps: state.reps });
+  saveData();
+
+  // Update set list
+  const card = document.getElementById('card_' + ei);
+  card.classList.add('has-data', 'open');
+
+  const exSets = sets[day.key][ei];
+  document.getElementById('setList_' + ei).innerHTML = renderSetList(exSets, ei);
+
+  // Update badge
+  const badge = card.querySelector('.ex-badge');
+  if (badge) {
+    badge.textContent = exSets.length + ' sets';
+  } else {
+    card.querySelector('.ex-info').insertAdjacentHTML('afterend', `<div class="ex-badge">${exSets.length} sets</div>`);
+  }
+
+  // Update PR display
+  if (isNewPR) {
+    let prEl = card.querySelector('.ex-pr');
+    if (prEl) {
+      prEl.textContent = '🏆 PR: ' + state.weight + ' kg';
+    } else {
+      card.querySelector('.ex-note').insertAdjacentHTML('afterend', `<div class="ex-pr">🏆 PR: ${state.weight} kg</div>`);
+    }
+  }
+
+  // Toast
+  if (isNewPR) {
+    showToast('🏆 NEW PERSONAL RECORD! 🏆', 'pr');
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+  } else {
+    const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    showToast(quote, 'normal');
+    if (navigator.vibrate) navigator.vibrate(30);
+  }
+}
+
+function deleteSet(ei, si) {
+  const day = DAYS[currentDay];
+  if (!sets[day.key]?.[ei]) return;
+  sets[day.key][ei].splice(si, 1);
+  saveData();
+
+  const exSets = sets[day.key][ei];
+  document.getElementById('setList_' + ei).innerHTML = renderSetList(exSets, ei);
+
+  const card = document.getElementById('card_' + ei);
+  const badge = card.querySelector('.ex-badge');
+  if (exSets.length === 0) {
+    card.classList.remove('has-data');
+    if (badge) badge.remove();
+  } else if (badge) {
+    badge.textContent = exSets.length + ' sets';
+  }
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────────────────
+
+function openHistory() {
+  const modal = document.getElementById('historyModal');
+  modal.classList.add('open');
+  renderHistory();
+}
+
+function closeHistory() {
+  document.getElementById('historyModal').classList.remove('open');
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyContent');
+
+  // Build current data as history entry
+  const allEntries = [];
+
+  // Show current session data
+  DAYS.forEach(day => {
+    const daySets = sets[day.key] || {};
+    const hasAny = Object.values(daySets).some(s => s.length > 0);
+    if (!hasAny) return;
+
+    let html = `<div class="history-entry">`;
+    html += `<div class="history-date">📅 Sesión actual — ${day.name}</div>`;
+
+    day.exercises.forEach((ex, ei) => {
+      const exSets = daySets[ei] || [];
+      if (!exSets.length) return;
+      html += `<div class="history-ex">
+        <span class="history-ex-name">${ex.name}:</span>
+        ${exSets.map(s => `<span class="history-set-chip">${s.weight}kg × ${s.reps}</span>`).join('')}
+      </div>`;
+    });
+
+    html += `</div>`;
+    allEntries.push(html);
+  });
+
+  if (allEntries.length === 0) {
+    container.innerHTML = `<div class="history-empty">Todavía no hay datos registrados.<br>¡Empieza tu primera sesión!</div>`;
+  } else {
+    container.innerHTML = allEntries.join('');
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+
+loadData();
+render();
+
+// Close modal on overlay click
+document.getElementById('historyModal').addEventListener('click', function(e) {
+  if (e.target === this) closeHistory();
+});
+</script>
+</body>
+</html>
