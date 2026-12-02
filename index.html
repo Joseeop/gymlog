@@ -127,6 +127,10 @@ textarea.ta.s{height:84px}
 .dur{padding:12px 18px;border-radius:999px;background:var(--card2);font:600 18px 'Barlow',-apple-system,Helvetica,Arial,sans-serif}
 .dur.on{background:var(--ac);color:#000}
 .dis{opacity:.4;pointer-events:none}
+.tabs:empty{display:none}
+.lsr .x{margin-left:8px;color:var(--mut);font-size:22px;padding:0 6px;line-height:1}
+.lsr.wk{align-items:center}
+button.it.plus .ico{background:var(--ac);color:#000}
 svg.sp{width:100%;height:70px;display:block}
 </style>
 </head>
@@ -315,15 +319,29 @@ function renderMain(){
   if(S.day>=wk.days.length)S.day=0;
   document.getElementById('wkbtn').innerHTML=esc(wk.label)+' <small>▾</small>'+(wk.archive?' <span style="font:600 14px -apple-system,sans-serif;color:var(--mut)">archivo</span>':'');
   document.documentElement.style.setProperty('--dc',DAYCOL[S.day%5]);
-  document.getElementById('tabs').innerHTML=wk.days.map((d,i)=>`<button class="tab ${i===S.day?'on':''}" onclick="setDay(${i})">${wk.archive?'':'D'+(i+1)+' · '}${esc(d.name)}</button>`).join('');
+  document.getElementById('tabs').innerHTML=wk.days.length>1?wk.days.map((d,i)=>`<button class="tab ${i===S.day?'on':''}" onclick="setDay(${i})">${wk.archive?'':'D'+(i+1)+' · '}${esc(d.name)}</button>`).join(''):'';
   const day=wk.days[S.day];
   document.getElementById('dayhead').innerHTML=`<b>${esc(day.name)}</b><span>${day.tag?esc(day.tag)+' · ':''}${day.exs.length} ejercicios</span>`;
   list.innerHTML=day.exs.map((e,i)=>{
     const loc=locOf(wk.id,S.day,i);
     const dn=doneCount(loc),tot=e.s.length;
-    const lr=lastRec(e.name),pr=prOf(e.name);
-    const sub=lr?`Último ${fmt(lr.w)} kg · PR ${fmt(pr)} kg`:(pr?`PR ${fmt(pr)} kg`:'Sin registros');
-    return `<button class="ex" onclick="openEx(${i})"><div class="grow"><div class="nm">${esc(e.label)}${e.bs?'<span class="bs">BISERIE</span>':''}</div><div class="sub">${tot} series · ${sub}${hasNotes(e.name)?' · con nota':''}</div></div><div class="prog ${dn>=tot&&tot?'ok':''}">${dn?dn+'/'+tot:tot+'×'}</div><span class="chev">›</span></button>`;
+    const wsets=S.recs.filter(r=>r.loc===loc);
+    let sub,badge,ok;
+    if(tot===0){
+      if(wsets.length){
+        const mx=wsets.reduce((a,b)=>(b.w>a.w||(b.w===a.w&&b.r>a.r))?b:a);
+        sub='Esta semana · '+wsets.length+(wsets.length===1?' serie':' series')+' · máx '+fmt(mx.w)+' kg × '+(mx.r||'?');
+      }else{
+        const lr=lastRec(e.name);
+        sub=lr?'Última vez · '+fmt(lr.w)+' kg × '+(lr.r||'?')+(lr.date?' · '+shortDate(lr.date):''):'Sin registros';
+      }
+      badge=wsets.length?String(wsets.length):'+';ok=wsets.length>0;
+    }else{
+      const lr=lastRec(e.name),pr=prOf(e.name);
+      sub=tot+' series · '+(lr?'Último '+fmt(lr.w)+' kg · PR '+fmt(pr)+' kg':(pr?'PR '+fmt(pr)+' kg':'Sin registros'));
+      badge=dn?dn+'/'+tot:tot+'×';ok=dn>=tot;
+    }
+    return `<button class="ex" onclick="openEx(${i})"><div class="grow"><div class="nm">${esc(e.label)}${e.bs?'<span class="bs">BISERIE</span>':''}</div><div class="sub">${sub}${hasNotes(e.name)?' · con nota':''}</div></div><div class="prog ${ok?'ok':''}">${badge}</div><span class="chev">›</span></button>`;
   }).join('');
   save();
 }
@@ -416,6 +434,7 @@ function renderDetail(keep){
   const tds=rs.filter(r=>r.date===today());
   const todayLoc=S.recs.filter(r=>r.loc===cur.loc&&r.date===today()).sort((a,b)=>a.id-b.id);
   const hasHist=rs.some(r=>r.date&&r.date!==today());
+  const wsets=(e.s.length===0&&cur.loc!=='free')?S.recs.filter(r=>r.loc===cur.loc).sort((a,b)=>a.id-b.id):null;
   const plan=e.s.map((sp,i)=>{
     const isDone=cur.loc!=='free'&&i<done;
     const cls=isDone?'done':(i===done?'next':'');
@@ -442,12 +461,12 @@ function renderDetail(keep){
   const maxes=dates.filter(d=>d).reverse().map(d=>Math.max.apply(null,byDate[d].map(r=>r.w)));
   const hist=dates.length?dates.map(d=>{
     const arr=byDate[d];const mx=Math.max.apply(null,arr.map(r=>r.w));
-    return `<div class="hs"><div class="d"><span>${fmtDate(d)}</span><span>máx ${fmt(mx)} kg</span></div>${arr.map(r=>`<span class="chip ${r.w>=pr&&pr>0?'pr':''}">${fmt(r.w)}×${r.r||'?'}<i onclick="delRec(${r.id})">×</i></span>`).join('')}</div>`;
+    return `<div class="hs"><div class="d"><span>${fmtDate(d)}${arr[0].wk?' · '+esc(arr[0].wk):''}</span><span>máx ${fmt(mx)} kg</span></div>${arr.map(r=>`<span class="chip ${r.w>=pr&&pr>0?'pr':''}">${fmt(r.w)}×${r.r||'?'}<i onclick="delRec(${r.id})">×</i></span>`).join('')}</div>`;
   }).join(''):'<div class="empty">Todavía no hay registros de este ejercicio.</div>';
   // notas personales
   const notes=(S.notes[e.name]||[]).slice().sort((a,b)=>b.id-a.id);
   const pinned=notes.filter(n=>n.pin);
-  const nhtml=notes.map(n=>`<div class="nt"><div class="d"><span>${fmtDate(n.date)}</span><span><button onclick="pinNote(${n.id})">${n.pin?'Quitar fijada':'Fijar'}</button><button onclick="delNote(${n.id})">Borrar</button></span></div>${esc(n.text).replace(/\n/g,'<br>')}</div>`).join('');
+  const nhtml=notes.map(n=>`<div class="nt"><div class="d"><span>${fmtDate(n.date)}${n.wk?' · '+esc(n.wk):''}</span><span><button onclick="pinNote(${n.id})">${n.pin?'Quitar fijada':'Fijar'}</button><button onclick="delNote(${n.id})">Borrar</button></span></div>${esc(n.text).replace(/\n/g,'<br>')}</div>`).join('');
   const label=cur.loc==='free'?'Guardar serie':('Guardar serie '+(done+1));
   el.innerHTML=`
   <div class="dh"><button class="ib" onclick="closeDetail()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><h2>${esc(e.label)}${e.bs?'<span class="bs">BISERIE</span>':''}</h2></div>
@@ -463,6 +482,7 @@ function renderDetail(keep){
     <div class="ctl"><label>Reps</label><button class="b" onclick="adjR(-1)">−</button><input id="ri" inputmode="numeric" value="${R}" onfocus="this.select()"><button class="b" onclick="adjR(1)">+</button></div>
     <button class="go" onclick="saveSet()">✓ ${label}</button>
   </div></div>
+  ${wsets?`<div class="sec"><div class="h3">Esta semana · ${esc(cur.wk||'')}</div>${wsets.length?wsets.map((r,i)=>`<div class="lsr wk"><span class="lsl">S${i+1} · ${fmtDate(r.date)}</span><b>${fmt(r.w)} kg × ${r.r||'?'}</b><button class="x" onclick="delRec(${r.id})" aria-label="Borrar serie">×</button></div>`).join(''):'<div class="empty">Aún no has anotado nada esta semana.</div>'}</div>`:''}
   ${e.s.length?`<div class="sec"><div class="h3">Plan · ${e.s.length} series</div>${plan}</div>`:''}
   ${ls}
   <div class="sec"><div class="h3">Mis notas</div>
@@ -475,7 +495,7 @@ function renderDetail(keep){
 function addNote(){
   const t=(document.getElementById('ntx').value||'').trim();
   if(!t){toast('Escribe algo en la nota');return}
-  const n=cur.ex.name;(S.notes[n]=S.notes[n]||[]).push({id:Date.now(),date:today(),text:t,pin:false});
+  const n=cur.ex.name;(S.notes[n]=S.notes[n]||[]).push({id:Date.now(),date:today(),text:t,pin:false,wk:cur.wk||''});
   noteDraft='';save();renderDetail(true);toast('Nota guardada');
 }
 function delNote(id){
@@ -557,8 +577,23 @@ function openSheet(html){document.getElementById('sh').innerHTML=html;document.g
 function closeSheet(){document.getElementById('sheet').classList.remove('open')}
 function openWeeks(){
   if(!S.weeks.length){openImport();return}
-  const ord=S.weeks.filter(w=>!w.archive).reverse().concat(S.weeks.filter(w=>w.archive));
-  openSheet(ord.map(w=>`<button class="it ${w.id===S.week?'on':''}" onclick="setWeek('${esc(w.id)}')">${esc(w.label)}<small>${w.archive?'Archivo · tus registros siguen aquí':w.days.length+(w.days.length===1?' día':' días')}</small></button>`).join(''));
+  const base=S.weeks.filter(w=>!w.archive);
+  const last=base.length?base[base.length-1]:null;
+  const ord=base.slice().reverse().concat(S.weeks.filter(w=>w.archive));
+  const plus=last?`<button class="it ic plus" onclick="newWeek()"><span class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span>Nueva semana<small>Copia los ejercicios de ${esc(last.label)}</small></span></button>`:'';
+  openSheet(plus+ord.map(w=>`<button class="it ${w.id===S.week?'on':''}" onclick="setWeek('${esc(w.id)}')">${esc(w.label)}<small>${w.archive?'Archivo · tus registros siguen aquí':w.days.length+(w.days.length===1?' día':' días')}</small></button>`).join(''));
+}
+function newWeek(){
+  const base=S.weeks.filter(w=>!w.archive);
+  if(!base.length){toast('Primero importa una tabla');return}
+  const last=base[base.length-1];
+  const m=last.label.match(/(\d+)\s*$/);
+  const stem=(last.label.replace(/\d+\s*$/,'').trim()||'Semana');
+  let n=m?+m[1]+1:base.length+1,label,id;
+  do{label=stem+' '+n;id=slug(label);n++}while(S.weeks.some(w=>w.id===id));
+  const w=JSON.parse(JSON.stringify(last));w.id=id;w.label=label;w.archive=false;
+  S.weeks.push(w);S.week=id;S.day=0;save();closeSheet();renderMain();window.scrollTo(0,0);
+  toast('✓ '+label+' creada','Mismos ejercicios que '+last.label);
 }
 function setWeek(id){S.week=id;S.day=0;closeSheet();renderMain();window.scrollTo(0,0)}
 function openMenu(){
@@ -634,7 +669,7 @@ function toast(msg,sub,gold){
 }
 
 /* ============ AUTO-ACTUALIZACIÓN ============ */
-const APP_VERSION='2026-12-02.5';
+const APP_VERSION='2026-12-02.6';
 function checkUpdate(){
   try{
     const last=+(sessionStorage.getItem('gl_chk')||0);
