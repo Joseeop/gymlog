@@ -43,7 +43,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .prog{font:700 17px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;color:var(--mut);white-space:nowrap;background:var(--card2);border-radius:999px;padding:6px 12px}
 .prog.ok{background:var(--dc);color:#000}
 .chev{color:var(--mut);font-size:26px}
-.ovl{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;transform:translateY(100%);transition:transform .25s;padding-bottom:80px;visibility:hidden}
+.ovl{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;transform:translateY(100%);transition:transform .25s;padding-bottom:130px;visibility:hidden}
 .ovl.open{transform:none;visibility:visible}
 .dh{position:sticky;top:0;background:rgba(17,17,19,.96);backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 10px) 12px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);z-index:2}
 .dh h2{margin:0;font:700 23px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;line-height:1.15;flex:1}
@@ -95,6 +95,38 @@ textarea.ta:focus{outline:none;border-color:var(--ac)}
 button.it.ic{display:flex;align-items:center;gap:14px}
 .ico{flex:0 0 46px;height:46px;border-radius:13px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--ac)}
 .ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#rest{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:25;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:10px 12px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#rest.show{display:flex}
+#rest small{display:block;font-size:13px;color:var(--mut)}
+#rest b{font:700 28px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+#rest .rb{display:flex;gap:6px}
+#rest .rb button{height:44px;padding:0 13px;border-radius:12px;background:var(--card);font:600 16px 'Barlow',-apple-system,Helvetica,Arial,sans-serif}
+#rest.end{background:var(--ac);color:#000;border-color:var(--ac)}
+#rest.end small{color:#222}
+.ref{font-size:15px;color:var(--mut);margin-top:3px}
+.ref b{color:var(--tx)}
+.ref.new{font-style:italic}
+.ref.today{color:var(--ac)}
+.ref.today b{color:var(--ac)}
+.lsr{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:10px 14px;background:var(--card);border-radius:12px;margin-bottom:6px;font-size:16px}
+.lsr .lsl{color:var(--mut);flex:1;min-width:0}
+.lsr b{white-space:nowrap;font-size:18px}
+.note.pin{border-left-color:var(--gold);margin-top:8px}
+.note.pin small{display:block;color:var(--gold);font-size:13px;font-weight:600;margin-bottom:2px}
+textarea.ta.s{height:84px}
+.sbtn{margin:8px 0 12px;height:48px;padding:0 18px;border-radius:14px;background:var(--card2);font:600 17px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;width:100%}
+.nt{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:17px;line-height:1.4}
+.nt .d{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:14px;margin-bottom:4px}
+.nt .d button{color:var(--mut);font:600 14px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;padding:6px 8px;margin-left:4px;border-radius:8px;background:var(--card2)}
+.tgl{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 14px;border-radius:14px;background:var(--card2);font:600 20px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;margin-bottom:12px}
+.sw{width:56px;height:32px;border-radius:999px;background:#4a4a52;position:relative;transition:.2s;flex:0 0 56px}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--ac)}
+.sw.on::after{left:27px;background:#000}
+.durs{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px}
+.dur{padding:12px 18px;border-radius:999px;background:var(--card2);font:600 18px 'Barlow',-apple-system,Helvetica,Arial,sans-serif}
+.dur.on{background:var(--ac);color:#000}
+.dis{opacity:.4;pointer-events:none}
 svg.sp{width:100%;height:70px;display:block}
 </style>
 </head>
@@ -116,6 +148,7 @@ svg.sp{width:100%;height:70px;display:block}
 <div class="ovl" id="detail"></div>
 <div class="ovl" id="hist"></div>
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="sh" id="sh"></div></div>
+<div id="rest"><div><small id="rlab">Descanso</small><b id="rtime">1:30</b></div><div class="rb"><button onclick="adjRest(-15)">−15</button><button onclick="adjRest(15)">+15</button><button onclick="stopRest()">Saltar</button></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="imp" accept="application/json,.json" style="display:none">
 <input type="file" id="impplan" accept="application/json,.json,text/plain" style="display:none">
@@ -176,6 +209,7 @@ function importPlan(raw){
   built.forEach(w=>{const k=S.weeks.findIndex(x=>x.id===w.id);if(k>=0){S.weeks[k]=w;replaced++}else{S.weeks.push(w);added++}});
   const first=built.filter(w=>!w.archive);
   S.week=(first.length?first[first.length-1]:built[0]).id;S.day=0;
+  backfill();
   save();
   return {added:added,replaced:replaced};
 }
@@ -193,8 +227,31 @@ function load(){
   try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
   if(!S||!Array.isArray(S.recs))S={recs:[],floor:{},weeks:[],week:'',day:0,migrated:false};
   if(!Array.isArray(S.weeks))S.weeks=[];
+  if(!S.settings)S.settings={timer:false,rest:90};
+  if(!S.notes)S.notes={};
   if(!S.floor)S.floor={};
   if(!S.migrated){migrateLegacy();S.migrated=true;save();}
+  backfill();save();
+}
+// Recupera el contexto (reps del plan y nota) de registros antiguos usando su posición en el plan
+function backfill(){
+  const groups={};
+  S.recs.forEach(r=>{
+    if(r.ctx!==undefined)return;
+    if(!r.loc||r.loc==='legacy'||r.loc==='free'){r.ctx=0;return}
+    (groups[r.loc+'#'+r.date]=groups[r.loc+'#'+r.date]||[]).push(r);
+  });
+  Object.keys(groups).forEach(k=>{
+    const parts=k.split('#')[0].split('|');
+    const wk=S.weeks.find(w=>w.id===parts[0]);if(!wk)return;
+    const day=wk.days[+parts[1]];const ex=day&&day.exs[+parts[2]];
+    if(!ex||ex.name!==groups[k][0].ex)return;
+    groups[k].sort((a,b)=>a.id-b.id).forEach((r,i)=>{
+      r.ctx=1;const sp=ex.s[i];
+      if(sp){r.pr=sp.r;r.pn=sp.n;r.sn=i+1}
+      r.wk=wk.label;r.dy=day.name;
+    });
+  });
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar (almacenamiento bloqueado)')}}
 function migrateLegacy(){
@@ -266,7 +323,7 @@ function renderMain(){
     const dn=doneCount(loc),tot=e.s.length;
     const lr=lastRec(e.name),pr=prOf(e.name);
     const sub=lr?`Último ${fmt(lr.w)} kg · PR ${fmt(pr)} kg`:(pr?`PR ${fmt(pr)} kg`:'Sin registros');
-    return `<button class="ex" onclick="openEx(${i})"><div class="grow"><div class="nm">${esc(e.label)}${e.bs?'<span class="bs">BISERIE</span>':''}</div><div class="sub">${tot} series · ${sub}</div></div><div class="prog ${dn>=tot&&tot?'ok':''}">${dn?dn+'/'+tot:tot+'×'}</div><span class="chev">›</span></button>`;
+    return `<button class="ex" onclick="openEx(${i})"><div class="grow"><div class="nm">${esc(e.label)}${e.bs?'<span class="bs">BISERIE</span>':''}</div><div class="sub">${tot} series · ${sub}${hasNotes(e.name)?' · con nota':''}</div></div><div class="prog ${dn>=tot&&tot?'ok':''}">${dn?dn+'/'+tot:tot+'×'}</div><span class="chev">›</span></button>`;
   }).join('');
   save();
 }
@@ -276,7 +333,7 @@ function setDay(i){S.day=i;renderMain();window.scrollTo(0,0)}
 let cur=null,W='',R=10;
 function openEx(i){
   const wk=getWeek();const e=wk.days[S.day].exs[i];
-  cur={ex:e,loc:locOf(wk.id,S.day,i)};
+  cur={ex:e,loc:locOf(wk.id,S.day,i),wk:wk.label,dy:wk.days[S.day].name};
   initInputs();renderDetail();
   document.getElementById('detail').classList.add('open');
   document.getElementById('detail').scrollTop=0;
@@ -290,7 +347,22 @@ function openByName(name){
   document.getElementById('detail').scrollTop=0;
 }
 function nextIdx(){return cur.loc==='free'?-1:doneCount(cur.loc)}
-function initInputs(){const lr=lastRec(cur.ex.name);W=lr?fmt(lr.w):'';syncReps()}
+let noteDraft='';
+function refFor(name,sp){
+  const prev=S.recs.filter(r=>r.ex===name&&r.date&&r.date!==today());
+  for(let i=prev.length-1;i>=0;i--){const r=prev[i];if(r.pr===sp.r&&(r.pn||'')===(sp.n||''))return {r:r,exact:true}}
+  for(let i=prev.length-1;i>=0;i--){const r=prev[i];if(r.pr===sp.r)return {r:r,exact:false}}
+  return null;
+}
+function initInputs(){
+  noteDraft='';
+  const lr=lastRec(cur.ex.name);
+  W=lr?fmt(lr.w):'';
+  const sp=cur.ex.s[nextIdx()];
+  if(sp){const f=refFor(cur.ex.name,sp);if(f)W=fmt(f.r.w)}
+  syncReps();
+}
+function shortDate(d){const p=d.split('-');return p[2]+'/'+p[1]}
 function syncReps(){
   const s=cur.ex.s[nextIdx()];
   const lr=lastRec(cur.ex.name);
@@ -307,13 +379,19 @@ function saveSet(){
   const name=cur.ex.name;
   const prev=prOf(name);
   const hadAny=prev>0;
-  S.recs.push({id:Date.now(),date:today(),ex:name,w:w,r:r,loc:cur.loc});
+  const sp=cur.loc!=='free'?cur.ex.s[nextIdx()]:null;
+  const rec={id:Date.now(),date:today(),ex:name,w:w,r:r,loc:cur.loc,ctx:1};
+  if(sp){rec.pr=sp.r;rec.pn=sp.n;rec.sn=nextIdx()+1}
+  if(cur.wk){rec.wk=cur.wk;rec.dy=cur.dy}
+  S.recs.push(rec);
   save();
+  unlockAudio();startRest();
   W=fmt(w);
   const q=QUOTES[Math.floor(Math.random()*QUOTES.length)];
   if(hadAny&&w>prev){toast('🏆 ¡NUEVO RÉCORD! '+fmt(w)+' kg',q,true);try{navigator.vibrate&&navigator.vibrate([80,60,80,60,200])}catch(e){}}
   else{toast('✓ '+fmt(w)+' kg × '+r,q);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
   syncReps();
+  {const nsp=cur.ex.s[nextIdx()];if(nsp){const f=refFor(cur.ex.name,nsp);if(f)W=fmt(f.r.w)}}
   renderDetail(true);
 }
 function delRec(id){
@@ -336,11 +414,29 @@ function renderDetail(keep){
   const pr=prOf(e.name);
   const done=nextIdx();
   const tds=rs.filter(r=>r.date===today());
-  const plan=e.s.map((s,i)=>{
+  const todayLoc=S.recs.filter(r=>r.loc===cur.loc&&r.date===today()).sort((a,b)=>a.id-b.id);
+  const hasHist=rs.some(r=>r.date&&r.date!==today());
+  const plan=e.s.map((sp,i)=>{
     const isDone=cur.loc!=='free'&&i<done;
     const cls=isDone?'done':(i===done?'next':'');
-    return `<div class="pl ${cls}"><div class="n">${isDone?'✓':'S'+(i+1)}</div><div><div class="r">${esc(s.r)} reps</div>${s.n?`<div class="t">${esc(s.n)}</div>`:''}</div></div>`;
+    let ref='';
+    if(isDone&&todayLoc[i])ref=`<div class="ref today">Hoy: <b>${fmt(todayLoc[i].w)} kg</b> × ${todayLoc[i].r}</div>`;
+    else if(!isDone){
+      const f=refFor(e.name,sp);
+      if(f)ref=`<div class="ref">Última vez: <b>${fmt(f.r.w)} kg</b> × ${f.r.r||'?'} · ${shortDate(f.r.date)}${f.exact?'':' · con otra técnica: '+esc(f.r.pn||'normal')}</div>`;
+      else if(hasHist)ref='<div class="ref new">Sin referencia previa para esta serie</div>';
+    }
+    return `<div class="pl ${cls}"><div class="n">${isDone?'✓':'S'+(i+1)}</div><div style="flex:1;min-width:0"><div class="r">${esc(sp.r)} reps</div>${sp.n?`<div class="t">${esc(sp.n)}</div>`:''}${ref}</div></div>`;
   }).join('');
+  // última sesión
+  const pastDates=Array.from(new Set(rs.filter(r=>r.date&&r.date!==today()).map(r=>r.date))).sort();
+  let ls='';
+  if(pastDates.length){
+    const d=pastDates[pastDates.length-1];const rows=rs.filter(r=>r.date===d);
+    const ctx=rows[0].wk?' · '+esc(rows[0].wk)+' · '+esc(rows[0].dy):'';
+    ls=`<div class="sec"><div class="h3">Última sesión · ${fmtDate(d)}${ctx}</div>${rows.map((r,i)=>`<div class="lsr"><span class="lsl">S${r.sn||i+1}${r.pr?' · plan '+esc(r.pr)+' reps'+(r.pn?' · '+esc(r.pn):''):''}</span><b>${fmt(r.w)} kg × ${r.r||'?'}</b></div>`).join('')}</div>`;
+  }
+  // historial
   const byDate={};rs.forEach(r=>{(byDate[r.date]=byDate[r.date]||[]).push(r)});
   const dates=Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
   const maxes=dates.filter(d=>d).reverse().map(d=>Math.max.apply(null,byDate[d].map(r=>r.w)));
@@ -348,11 +444,16 @@ function renderDetail(keep){
     const arr=byDate[d];const mx=Math.max.apply(null,arr.map(r=>r.w));
     return `<div class="hs"><div class="d"><span>${fmtDate(d)}</span><span>máx ${fmt(mx)} kg</span></div>${arr.map(r=>`<span class="chip ${r.w>=pr&&pr>0?'pr':''}">${fmt(r.w)}×${r.r||'?'}<i onclick="delRec(${r.id})">×</i></span>`).join('')}</div>`;
   }).join(''):'<div class="empty">Todavía no hay registros de este ejercicio.</div>';
+  // notas personales
+  const notes=(S.notes[e.name]||[]).slice().sort((a,b)=>b.id-a.id);
+  const pinned=notes.filter(n=>n.pin);
+  const nhtml=notes.map(n=>`<div class="nt"><div class="d"><span>${fmtDate(n.date)}</span><span><button onclick="pinNote(${n.id})">${n.pin?'Quitar fijada':'Fijar'}</button><button onclick="delNote(${n.id})">Borrar</button></span></div>${esc(n.text).replace(/\n/g,'<br>')}</div>`).join('');
   const label=cur.loc==='free'?'Guardar serie':('Guardar serie '+(done+1));
   el.innerHTML=`
-  <div class="dh"><button class="ib" onclick="closeDetail()">←</button><h2>${esc(e.label)}${e.bs?'<span class="bs">BISERIE</span>':''}</h2></div>
+  <div class="dh"><button class="ib" onclick="closeDetail()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><h2>${esc(e.label)}${e.bs?'<span class="bs">BISERIE</span>':''}</h2></div>
   ${e.bs?`<div class="sec"><div class="note">Biserie con <b>${esc(e.pair)}</b> · cada ejercicio tiene su propio peso e historial</div></div>`:''}
   ${e.note?`<div class="sec"><div class="note">${esc(e.note)}</div></div>`:''}
+  ${pinned.length?`<div class="sec">${pinned.map(n=>`<div class="note pin"><small>Nota fijada</small>${esc(n.text).replace(/\n/g,'<br>')}</div>`).join('')}</div>`:''}
   <div class="sec"><div class="stats">
     <div class="st"><b>${lr?fmt(lr.w)+' kg':'—'}</b><span>Último</span></div>
     <div class="st pr"><b>${pr?fmt(pr)+' kg':'—'}</b><span>Récord</span></div>
@@ -363,10 +464,67 @@ function renderDetail(keep){
     <button class="go" onclick="saveSet()">✓ ${label}</button>
   </div></div>
   ${e.s.length?`<div class="sec"><div class="h3">Plan · ${e.s.length} series</div>${plan}</div>`:''}
+  ${ls}
+  <div class="sec"><div class="h3">Mis notas</div>
+    <textarea class="ta s" id="ntx" placeholder="Sensaciones, ajuste de la máquina, lo que quieras…" oninput="noteDraft=this.value">${esc(noteDraft)}</textarea>
+    <button class="sbtn" onclick="addNote()">Añadir nota</button>${nhtml}</div>
   ${maxes.length>1?`<div class="sec"><div class="h3">Progreso (peso máximo por sesión)</div>${spark(maxes)}</div>`:''}
   <div class="sec"><div class="h3">Historial</div>${hist}</div>`;
   if(keep)el.scrollTop=sc;
 }
+function addNote(){
+  const t=(document.getElementById('ntx').value||'').trim();
+  if(!t){toast('Escribe algo en la nota');return}
+  const n=cur.ex.name;(S.notes[n]=S.notes[n]||[]).push({id:Date.now(),date:today(),text:t,pin:false});
+  noteDraft='';save();renderDetail(true);toast('Nota guardada');
+}
+function delNote(id){
+  if(!confirm('¿Borrar esta nota?'))return;
+  const n=cur.ex.name;S.notes[n]=(S.notes[n]||[]).filter(x=>x.id!==id);save();renderDetail(true);
+}
+function pinNote(id){
+  const x=(S.notes[cur.ex.name]||[]).find(q=>q.id===id);if(x){x.pin=!x.pin;save();renderDetail(true)}
+}
+const hasNotes=n=>(S.notes[n]||[]).length>0;
+
+/* ============ TEMPORIZADOR DE DESCANSO ============ */
+let restEnd=0,restTimer=null,actx=null,restHide=null;
+function unlockAudio(){try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
+function beep(){
+  try{if(!actx)return;[0,0.28,0.56].forEach(function(t){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=t>0.5?1175:880;o.connect(g);g.connect(actx.destination);const n=actx.currentTime+t;g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(0.35,n+0.02);g.gain.exponentialRampToValueAtTime(0.0001,n+0.22);o.start(n);o.stop(n+0.24)})}catch(e){}
+}
+const mmss=sec=>Math.floor(sec/60)+':'+pad(sec%60);
+function startRest(){
+  if(!S.settings.timer)return;
+  restEnd=Date.now()+S.settings.rest*1000;
+  clearTimeout(restHide);
+  const r=document.getElementById('rest');r.classList.add('show');r.classList.remove('end');
+  document.getElementById('rlab').textContent='Descanso';
+  tickRest();clearInterval(restTimer);restTimer=setInterval(tickRest,250);
+}
+function tickRest(){
+  const left=Math.ceil((restEnd-Date.now())/1000);
+  if(left>0){document.getElementById('rtime').textContent=mmss(left);return}
+  clearInterval(restTimer);restTimer=null;
+  const r=document.getElementById('rest');r.classList.add('end');
+  document.getElementById('rlab').textContent='¡Descanso terminado!';
+  document.getElementById('rtime').textContent='0:00';
+  beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  restHide=setTimeout(stopRest,6000);
+}
+function adjRest(d){if(!restTimer)return;restEnd+=d*1000;if(restEnd<Date.now()+1000)restEnd=Date.now()+1000;tickRest()}
+function stopRest(){clearInterval(restTimer);restTimer=null;clearTimeout(restHide);document.getElementById('rest').classList.remove('show','end')}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&restTimer)tickRest()});
+function openTimer(){
+  const st=S.settings,on=st.timer;
+  openSheet(`<div style="font:700 22px -apple-system,sans-serif;padding:4px 4px 12px">Temporizador de descanso</div>
+  <button class="tgl" onclick="toggleTimer()"><span>${on?'Activado':'Desactivado'}</span><span class="sw ${on?'on':''}"></span></button>
+  <div class="${on?'':'dis'}"><div style="color:var(--mut);font-size:16px;padding:2px 6px 10px">Tiempo de descanso tras cada serie guardada</div>
+  <div class="durs">${[45,60,90,120,150,180].map(v=>`<button class="dur ${st.rest===v?'on':''}" onclick="setRest(${v})">${mmss(v)}</button>`).join('')}</div></div>
+  <div style="color:var(--mut);font-size:14px;padding:14px 6px 0">Suena un aviso al terminar. Si bloqueas el móvil, puede que el sonido no se oiga.</div>`);
+}
+function toggleTimer(){S.settings.timer=!S.settings.timer;if(!S.settings.timer)stopRest();save();openTimer()}
+function setRest(v){S.settings.rest=v;save();openTimer()}
 function spark(v){
   const w=300,h=60,p=6,mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),rg=(mx-mn)||1;
   const pts=v.map((y,i)=>[p+i*(w-2*p)/(v.length-1),h-p-(y-mn)/rg*(h-2*p)]);
@@ -388,7 +546,7 @@ function renderHist(){
   histNames=list;
   const el=document.getElementById('hist');
   const had=document.activeElement&&document.activeElement.id==='hsearch';
-  el.innerHTML=`<div class="dh"><button class="ib" onclick="closeHist()">←</button><h2>Progreso por ejercicio</h2></div>
+  el.innerHTML=`<div class="dh"><button class="ib" onclick="closeHist()"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><h2>Progreso por ejercicio</h2></div>
   <div class="sec"><input class="search" id="hsearch" placeholder="Buscar ejercicio…" value="${esc(hq)}" oninput="hq=this.value;renderHist()"></div>
   <div class="sec">${list.length?list.map((n,i)=>{const a=names[n];const last=a.length?a[a.length-1]:null;return `<button class="ex" style="margin-bottom:8px;border-left-color:var(--gold)" onclick="openHistEx(${i})"><div class="grow"><div class="nm">${esc(n)}</div><div class="sub">${a.length} series · PR ${fmt(prOf(n))} kg${last?' · último '+fmtDate(last.date):''}</div></div><span class="chev">›</span></button>`}).join(''):'<div class="empty">Aún no hay registros.</div>'}</div>`;
   if(had){const s=document.getElementById('hsearch');s.focus();s.setSelectionRange(s.value.length,s.value.length)}
@@ -405,6 +563,7 @@ function openWeeks(){
 function setWeek(id){S.week=id;S.day=0;closeSheet();renderMain();window.scrollTo(0,0)}
 function openMenu(){
   openSheet(`<button class="it ic" onclick="openImport()"><span class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Importar tabla<small>Pega el texto o elige el archivo de tu tabla</small></span></button>
+  <button class="it ic" onclick="openTimer()"><span class="ico"><svg viewBox="0 0 24 24"><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span><span>Temporizador de descanso<small>${S.settings.timer?'Activado · '+mmss(S.settings.rest):'Desactivado'}</small></span></button>
   <button class="it ic" onclick="openManage()"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span>Gestionar semanas<small>Ver o quitar semanas cargadas</small></span></button>
   <button class="it ic" onclick="exportData()"><span class="ico"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span><span>Copia de seguridad<small>Descarga todos tus registros y tablas en un archivo</small></span></button>
   <button class="it ic" onclick="document.getElementById('imp').click()"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg></span><span>Restaurar copia<small>Recupera registros desde un archivo guardado</small></span></button>
@@ -459,7 +618,7 @@ document.getElementById('imp').addEventListener('change',function(ev){
       const d=JSON.parse(rd.result);const st=d.state;
       if(!st||!Array.isArray(st.recs))throw 0;
       if(!confirm('Esto sustituirá los registros actuales ('+S.recs.length+') por los de la copia ('+st.recs.length+'). ¿Seguir?'))return;
-      const keepW=S.weeks;S=st;S.migrated=true;if(!S.floor)S.floor={};if(!Array.isArray(S.weeks)||!S.weeks.length)S.weeks=keepW;save();closeSheet();renderMain();toast('Copia restaurada');
+      const keepW=S.weeks,keepSet=S.settings,keepNotes=S.notes;S=st;S.migrated=true;if(!S.floor)S.floor={};if(!Array.isArray(S.weeks)||!S.weeks.length)S.weeks=keepW;if(!S.settings)S.settings=keepSet;if(!S.notes)S.notes=keepNotes;backfill();save();closeSheet();renderMain();toast('Copia restaurada');
     }catch(e){toast('Archivo no válido')}
   };
   rd.readAsText(f);ev.target.value='';
@@ -475,7 +634,7 @@ function toast(msg,sub,gold){
 }
 
 /* ============ AUTO-ACTUALIZACIÓN ============ */
-const APP_VERSION='2026-12-02.4';
+const APP_VERSION='2026-12-02.5';
 function checkUpdate(){
   try{
     const last=+(sessionStorage.getItem('gl_chk')||0);
