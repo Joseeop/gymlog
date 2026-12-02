@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Entrenamiento">
+<meta name="apple-mobile-web-app-title" content="Mi Tabla">
 <meta name="theme-color" content="#0b0b0c">
-<title>Entrenamiento</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>Mi Tabla</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -18,7 +20,10 @@ body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .top{position:sticky;top:0;z-index:5;background:rgba(17,17,19,.96);backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:1px solid var(--line)}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{font:600 15px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;color:var(--mut)}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;color:var(--tx)}
+.logo{width:34px;height:34px;display:block}
+.ib{display:flex;align-items:center;justify-content:center;color:var(--tx)}
+.ib svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wk{font:700 30px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;display:flex;align-items:center;gap:8px;padding:4px 0;background:var(--card);border-radius:14px;padding:8px 14px;margin-top:8px}
 .wk small{color:var(--ac);font-size:18px}
 .ib{width:46px;height:46px;border-radius:14px;background:var(--card);font-size:22px}
@@ -93,10 +98,10 @@ svg.sp{width:100%;height:70px;display:block}
 <body>
 <div class="top">
   <div class="row">
-    <div class="brand">Entrenamiento</div>
+    <div class="brand"><svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="lbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34343c"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient><linearGradient id="lli" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecff6a"/><stop offset="1" stop-color="#b5e000"/></linearGradient></defs><rect width="1024" height="1024" rx="230" fill="url(#lbg)"/><g transform="rotate(-45 512 512)" fill="url(#lli)"><rect x="300" y="485" width="424" height="54" rx="27"/><rect x="258" y="368" width="70" height="288" rx="28"/><rect x="696" y="368" width="70" height="288" rx="28"/><rect x="186" y="422" width="56" height="180" rx="24"/><rect x="782" y="422" width="56" height="180" rx="24"/></g></svg><span>Mi Tabla</span></div>
     <div style="display:flex;gap:8px">
-      <button class="ib" onclick="openHist()" aria-label="Progreso">📈</button>
-      <button class="ib" onclick="openMenu()" aria-label="Menú">⋯</button>
+      <button class="ib" onclick="openHist()" aria-label="Progreso"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></button>
+      <button class="ib" onclick="openMenu()" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </div>
   <button class="wk" id="wkbtn" onclick="openWeeks()"></button>
@@ -396,10 +401,10 @@ function openWeeks(){
 }
 function setWeek(id){S.week=id;S.day=0;closeSheet();renderMain();window.scrollTo(0,0)}
 function openMenu(){
-  openSheet(`<button class="it" onclick="openImport()">⬇ Importar tabla<small>Pega el texto o elige el archivo de tu tabla</small></button>
-  <button class="it" onclick="openManage()">🗂 Gestionar semanas<small>Ver o quitar semanas cargadas</small></button>
-  <button class="it" onclick="exportData()">💾 Guardar copia de seguridad<small>Descarga todos tus registros y tablas en un archivo</small></button>
-  <button class="it" onclick="document.getElementById('imp').click()">♻ Restaurar copia<small>Recupera registros desde un archivo guardado</small></button>
+  openSheet(`<button class="it" onclick="openImport()">Importar tabla<small>Pega el texto o elige el archivo de tu tabla</small></button>
+  <button class="it" onclick="openManage()">Gestionar semanas<small>Ver o quitar semanas cargadas</small></button>
+  <button class="it" onclick="exportData()">Guardar copia de seguridad<small>Descarga todos tus registros y tablas en un archivo</small></button>
+  <button class="it" onclick="document.getElementById('imp').click()">Restaurar copia<small>Recupera registros desde un archivo guardado</small></button>
   <div style="color:var(--mut);font-size:14px;padding:8px 14px">${S.recs.length} series guardadas en este móvil · versión ${APP_VERSION}</div>`);
 }
 function openImport(){
@@ -467,7 +472,7 @@ function toast(msg,sub,gold){
 }
 
 /* ============ AUTO-ACTUALIZACIÓN ============ */
-const APP_VERSION='2026-12-02.1';
+const APP_VERSION='2026-12-02.3';
 function checkUpdate(){
   try{
     const last=+(sessionStorage.getItem('gl_chk')||0);
