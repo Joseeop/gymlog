@@ -82,6 +82,11 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .toast em{display:block;font:italic 400 15px 'Barlow',-apple-system,Helvetica,Arial,sans-serif;color:var(--mut);margin-top:3px}
 .search{width:100%;height:52px;border-radius:14px;border:2px solid var(--line);background:#0c0c0e;color:var(--tx);padding:0 16px;font-size:18px}
 .empty{color:var(--mut);font-size:16px;padding:6px 0}
+textarea.ta{width:100%;height:150px;border-radius:14px;border:2px solid var(--line);background:#0c0c0e;color:var(--tx);padding:12px;font:16px -apple-system,sans-serif;resize:none}
+textarea.ta:focus{outline:none;border-color:var(--ac)}
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--card2);margin-bottom:8px;font:600 19px -apple-system,sans-serif}
+.mrow small{color:var(--mut);font-weight:400}
+.mdel{padding:10px 16px;border-radius:12px;background:#3a1a1a;color:#ff8a80;font:600 16px -apple-system,sans-serif}
 svg.sp{width:100%;height:70px;display:block}
 </style>
 </head>
@@ -105,245 +110,67 @@ svg.sp{width:100%;height:70px;display:block}
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="sh" id="sh"></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="imp" accept="application/json,.json" style="display:none">
+<input type="file" id="impplan" accept="application/json,.json,text/plain" style="display:none">
 
 <script>
-/* ============ DATOS: PLANES ============ */
-const ALIAS={'Prensa de placas':'Prensa','Hacka':'Hack','Peso muerto romano':'Peso muerto rumano'};
-const canon=n=>ALIAS[n.trim()]||n.trim();
-function parse(str){
-  const out=[];
-  str.split(';').forEach(it=>{
-    it=it.trim(); if(!it)return;
-    let [a,note]=it.split('|'); a=a.trim();
-    let c=1,m=a.match(/^(\d+)x(.+)$/);
-    if(m){c=+m[1];a=m[2].trim();}
-    for(let i=0;i<c;i++)out.push({r:a,n:(note||'').trim()});
-  });
-  return out;
-}
-let _bs=0;
-const E=(name,s,note)=>({name:canon(name),label:name,s:parse(s),note:note||''});
-const B=(a,sa,b,sb,note)=>{_bs++;const x=E(a,sa,note),y=E(b,sb,note);x.bs=y.bs=_bs;x.pair=y.label;y.pair=x.label;return [x,y];};
-const D=(name,tag,exs)=>({name,tag,exs:exs.flat()});
-
-const WEEKS=[
-{id:'s1',label:'Semana 1',days:[
- D('Pectoral y Bíceps','Fuerza',[
-  E('Cruce en poleas','3x12|1s contracción'),
-  E('Press banca mancuernas','2x10;8;6;6'),
-  E('Press superior multipower','2x8;2x6;4'),
-  E('Fondos abiertos','2x8;2x6'),
-  E('Curl barra Z','15|3s concéntrica y 3s excéntrica;10|3s excéntrica;2x6'),
-  E('Curl alterno mancuernas','2x10;2x8;6'),
-  E('Curl martillo alterno','8;2x6;4')]),
- D('Pierna','Fuerza',[
-  E('Prensa','20|recorrido medio, 3s excéntrica;15|recorrido medio;10;8;6+4|descanso-pausa;6'),
-  E('Hack','10;8;2x6;4'),
-  E('Extensión cuádriceps','12;10|1s arriba;8;2x6'),
-  E('Femoral tumbado','12;10;8;2x6'),
-  E('Femoral sentado','10;2x8;2x6'),
-  E('Peso muerto rumano','2x10|3s excéntrica;2x8;6'),
-  E('Aductores','20;15;2x8'),
-  E('Gemelo en prensa','2x15;2x12;10+8')]),
- D('Espalda','Fuerza',[
-  E('Jalón al pecho abierto','12|1s contracción;12|1s contracción, 1s estiramiento, 3s excéntrica;8|4 primeras normales, 4 últimas con 4s excéntrica;6;6;4'),
-  E('Remo con barra','12;2x8;3x4'),
-  E('Remo gironda cerrado','12|en la 6ª rep aguanta 10s en contracción;10|1s estiramiento;2x6;2x4;4+4|descendente'),
-  E('Jalón cerrado','8|4 primeras 1s contracción, 4 últimas 1s estiramiento;2x6;4+4+4|descendente'),
-  E('Pull over polea','10;3x8')]),
- D('Pectoral','Moderado',[
-  E('Press mancuernas','15|3s excéntrica;12;2x10','Un punto por encima'),
-  E('Press superior máquina','12|parcial + completa = 1 rep;10|1s contracción;2x8'),
-  E('Press plano máquina','10|parada 1s a mitad de la excéntrica;10+6;2x8'),
-  E('Cruce en polea','2x10;2x8;8+6'),
-  ...B('Fondos abiertos','3x8','Contractor','3x12')]),
- D('Hombro y Tríceps','Fuerza',[
-  E('Mancuernas frontal + lateral','2x12'),
-  E('Press militar mancuerna','12;10;8;6;4'),
-  E('Elevaciones laterales','12+10s+12;10;8;8;6'),
-  ...B('Elevaciones frontales','3x8','Face pull','3x12;8+6','Al terminar, 4ª serie solo de Face pull'),
-  E('Cuerda polea tríceps','2x12|1s contracción;10+8;8+6;6'),
-  E('Press francés','10|1s contracción y 3s excéntrica;8|1s parada en estiramiento;2x6;4'),
-  E('Polea barra recta','2x8;2x6;4+4|descendente'),
-  E('Fondos cerrados','8;6;6;4')])
-]},
-{id:'s2',label:'Semana 2',days:[
- D('Piernas','Fuerza',[
-  E('Zancada estática + sentadilla libre','15;12|1s parada en extensión, 3s excéntrica en sentadilla','Todo cuenta como 1 rep'),
-  E('Sentadillas multipower','12;8;2x6;4|1s parada abajo'),
-  E('Prensa','15+12+10|descanso-pausa;8;6;4'),
-  E('Extensión cuádriceps','10;3x8;2x6','1s contracción'),
-  ...B('Peso muerto rumano','10;8;8;8','Femoral de pie','4x12')]),
- D('Espalda','Fuerza',[
-  E('Remo mancuerna','12;10;2x8;6;4+4','3s excéntrica, 1s parada abajo, descanso-pausa'),
-  E('Jalón abierto agarre neutro','10;8;6+4;6;6+4|descendente','3s excéntrica, 1s abajo, descanso-pausa'),
-  E('Remo máquina abierto','10;8;2x6','Primeras 4 reps 3s excéntrica / últimas 4 reps 1s contracción'),
-  E('Jalón abierto','4x8|ir al fallo'),
-  E('Pull over polea','12;3x8','Control')]),
- D('Pectoral','Fuerza',[
-  E('Press plano multipower','2x6;2x4;2|ir al fallo','Un punto por arriba'),
-  E('Fondos abiertos máquina','10;2x8;6','3s excéntrica, ir al fallo'),
-  E('Aperturas polea','12;3x8;2x6','1s contracción sin chocar'),
-  ...B('Aperturas mancuernas','2x12','Press mancuernas','2x10','Los dos movimientos cuentan como 1 rep. Press un punto por encima'),
-  E('Press superior mancuernas','10;2x8;6;4','3s excéntrica')]),
- D('Pierna','Moderado',[
-  E('Extensión cuádriceps','25;20;15;12','Parciales'),
-  E('Prensa','12;2x10;10+12|control, descendente'),
-  E('Hack','2x12;10|3s excéntrica'),
-  E('Sentadilla sumo','12|1s abajo'),
-  ...B('Abducción','20;15;12','Aducción','15;15;12','Superset'),
-  E('Femoral de pie','15|1s arriba;12|+3s excéntrica;10|+1s abajo'),
-  E('Femoral sentado','4x12','Descansos 60″, 45″, 30″, 15″'),
-  E('Femoral tumbado','15;12;10'),
-  E('Hip thrust','3x8;6'),
-  E('Abducción','15;8;6;6'),
-  E('Gemelo de pie','2x15;12;15+12+10|descanso-pausa'),
-  E('Gemelos máquina de pie','20;15;2x12+10|descendente')]),
- D('Hombro, Bíceps, Tríceps','Moderado',[
-  E('Press militar mancuernas','15;10;8;6;4;4','3s excéntrica, 1s parada abajo'),
-  E('Elevaciones frontales mancuernas alterno','12;10;8;8;4+6+8|descendente'),
-  E('Elevaciones laterales de pie','10+6;3x8;2x6','Parciales, peso muy grande a parciales'),
-  E('Encogimiento hombros mancuernas','2x15;2x10|1s contracción'),
-  ...B('Tríceps cuerda','2x12;10','Curl martillo','2x10;8','Tríceps con 1s abajo'),
-  ...B('Press plano cerrado multipower','8;8;6;4+2|descendente','Curl barra Z','6;6;4;4+4|descendente'),
-  ...B('Curl predicador máquina','8;8;6;6','Press francés','8;6;6;6')])
-]},
-{id:'s3',label:'Semana 3',days:[
- D('Espalda y Bíceps','Fuerza',[
-  E('Jalón abierto','12|3s excéntrica;10|1s contracción;8|1s parada arriba;8|1s parada arriba;6+3|descendente;4+2|descendente'),
-  E('Remo mancuerna','10|1s parada abajo;8;8;6;3+3+3|descanso-pausa'),
-  E('Remo máquina de discos','8;6;6;4+4|descendente'),
-  ...B('Jalón agarre inverso','2x10;2x8','Pull over polea','2x15;2x12'),
-  E('Curl martillo alterno','10;8;8'),
-  E('Curl barra Z','10|1s contracción;8|3s excéntrica;8;6'),
-  E('Curl predicador','2x12|3s excéntrica;8;6;4'),
-  E('Curl barra Z polea baja agarre prono','15;12;12'),
-  E('Posterior máquina','6;2-4|máximo RM;2x12|1s contracción;10;6+6+6|descendente'),
-  E('Press militar multipower','2x8;2x6;6+4+4|descanso-pausa'),
-  ...B('Remo al mentón','12;10;10','Face pull','15;15;12')]),
- D('Pectoral','Moderado',[
-  E('Aperturas máquina','3x12|descansos 30″;12|1s contracción'),
-  E('Press superior máquina discos (Hammer)','2x12|3s excéntrica;10|las 5 primeras con 1s parada abajo;8+6|descanso-pausa'),
-  E('Press plano multipower','12|no bloquear brazos;10;8+12+10|zig-zag','Un punto por encima'),
-  E('Fondos abiertos máquina','2x12|control en excéntrica;10|1s parada en extensión y 1s contracción;8+6|descanso-pausa'),
-  ...B('Press plano máquina','10;8;8','Cruce en poleas','12;12;10','Cruce con brazo recto')]),
- D('Pierna','Moderado',[
-  E('Extensión cuádriceps','15|solo extensión;12|1s contracción;12+15|seguida de prensa;12+12|seguida de prensa;12+10|seguida de prensa;15+12+10|descendente'),
-  E('Prensa','10|3s excéntrica;8|3s excéntrica + 1s abajo','Se encadena tras las series 3-5 de extensión'),
-  ...B('Aducción','20;15;12','Abducción','15;12;10'),
-  E('Sentadilla sumo mancuerna','15|1s abajo;15+12|2 pesos;15+12+10|3 pesos, 1s abajo 1ª y 3ª;15+12+10+8|4 pesos, 1s abajo 2ª y 4ª'),
-  E('Femoral de pie','15|1s contracción;12|1s contracción + 3s excéntrica;10+8|descanso-pausa'),
-  ...B('Femoral sentado','3x12','Peso muerto rumano','12;10;8')]),
- D('Hombro y Tríceps','Fuerza',[
-  E('Activación lateral + frontal mancuerna','7;10','Progresivo: 1 lat + 1 front, 2 lat + 1 front…'),
-  E('Press militar mancuernas','15|no bloquear, 3s excéntrica;10|1s estiramiento;2x8'),
-  E('Elevaciones laterales','15|banco a 90°, apoyando pecho;12;10;12+10+8|descendente'),
-  E('Tríceps cuerda polea','2x12|1s contracción;10'),
-  E('Press francés barra Z','12|parcial + completa = 1 rep;2x8;2x6'),
-  E('Tríceps polea barra recta','12|3s excéntrica;10;8;8;6+6+6|descendente'),
-  ...B('Fondos máquina cerrado','10;8;8','Tríceps cuerda trasnuca','3x12'),
-  E('Tríceps unilateral polea agarre supino','2x12;10+8|descanso-pausa')]),
- D('Espalda','Moderado',[
-  E('Jalón abierto agarre neutro','15|3s excéntrica;3x12|descansos 30″'),
-  ...B('Jalón cerrado','12;10;10','Pull over polea','3x12'),
-  E('Pull over polea','10+8|descanso-pausa'),
-  E('Remo abierto máquina de placas','12|1s contracción;10|3s excéntrica;10+10|1s contracción + 3s excéntrica; al terminar bajas 4-3 placas y 10 normales'),
-  E('Remo gironda cerrado','4x12|descansos reducidos 45″, 30″, 15″'),
-  E('Jalón agarre inverso','2x12;10+8|descanso-pausa','Anchura de hombros')])
-]},
-{id:'s4',label:'Semana 4',days:[
- D('Piernas','Moderado',[
-  E('Prensa','15;12|3s excéntrica;10|3s excéntrica; al acabar vuelve al peso inicial y 10 reps normales','Recorrido completo, semiflexión arriba sin bloquear'),
-  ...B('Hack','12;10;10;8','Zancada búlgara','3x15;12+10','Última serie descendente'),
-  E('Sentadilla sumo mancuerna','8+10;8+10+12;8+10+12+15','Descendente. 1s parada abajo en las de 10 y 15'),
-  ...B('Femoral de pie','15;12;12','Peso muerto mancuernas','3x12','1s arriba; 3s excéntrica'),
-  E('Prensa con puntas hacia afuera','2x15|3s excéntrica;2x12|1s parada abajo'),
-  E('Extensión cuádriceps unilateral','2x12;10+8|descanso-pausa'),
-  E('Gemelos máquina de pie','20;15;12;12')]),
- D('Pectoral, Tríceps, Hombro','Baja',[
-  E('Press superior multipower','15|activación, 3s excéntrica;15|activación, 1s parada abajo;12;10;10'),
-  ...B('Press plano máquina','12;12;10;10','Apertura máquina','15;15;12;12','Apertura con 1s contracción; última serie de 12 en aperturas: descanso-pausa 10s y 10 reps normales'),
-  E('Tríceps cuerda polea','2x15|1s contracción;2x12;10+8|descanso-pausa'),
-  ...B('Fondos tríceps máquina','3x8','Tríceps cuerda trasnuca','3x15'),
-  ...B('Elevaciones laterales','12;12;10;10','Elevación frontal con disco','4x15','Descansos 45″, 30″, 15″'),
-  E('Press militar máquina','12|parada 1s a mitad = 1 rep;2x10'),
-  E('Face pull','15|1s contracción;2x12')]),
- D('Pierna','Moderada',[
-  ...B('Aducción','20;15;12;10','Abducción','15;12;10;10'),
-  E('Femoral tumbado','15|3s excéntrica;12;10;10'),
-  E('Femoral de pie','2x12|1s contracción;2x10'),
-  E('Hip thrust','2x10|1s contracción;8')]),
- D('Espalda y Bíceps','Baja',[
-  ...B('Jalón abierto','3x10','Pull over polea','3x12'),
-  E('Gironda agarre estrecho supino','2x12|1s contracción;10'),
-  ...B('Remo abierto máquina','10;10;8','Posterior en contractora','3x12'),
-  ...B('Bíceps barra Z polea baja','12;12;10','Curl mancuernas','10;10;8'),
-  E('Curl predicador','12|3s excéntrica;12|1s parada en extensión;10;8'),
-  E('Bíceps sentado máquina unilateral','2x12;10+8|descanso-pausa')])
-]},
-{id:'s5',label:'Semana 5',days:[
- D('Piernas','Moderado',[
-  ...B('Extensión cuádriceps','25|poco peso, activación, recorrido parcial;15;12;10','Femoral tumbado','20|poco peso, activación, recorrido parcial;12;10;10'),
-  ...B('Hack','15;12;10+8|descanso-pausa','Femoral sentado','12;10;8+6|descanso-pausa','30″ de descanso entre ejercicios'),
-  ...B('Prensa unilateral','10;8;8','Femoral de pie','12|3s excéntrica;2x12|1s contracción'),
-  E('Gemelo de pie máquina','20;15;12;3x8+8+8|descendente','Piramidal')]),
- D('Pectoral y Hombro','Baja',[
-  E('Press plano máquina','15|3s excéntrica, 1s estiramiento, poco peso;12|3s excéntrica;12;10;10'),
-  E('Press superior máquina','12;12;10;8+8|descendente'),
-  ...B('Fondos máquina abierto','12;10;8;8','Cruces en polea','15;12;12;12'),
-  E('Press militar máquina','10|parcial + completa = 1 rep;4x12|descansos 60″→45″→30″'),
-  E('Elevaciones laterales polea unilateral','15;12;10;8','Un brazo y luego el otro, sin descansos. Última de 8: bajar 50% y fallo'),
-  ...B('Face pull','15;12;12','Encogimientos','20;15;15','1s contracción en encogimientos')]),
- D('Espalda y Posterior','',[
-  ...B('Remo gironda cerrado','12;10;10;8','Pull over polea','15;12;12;12','Remo 3s excéntrica en las de 10; pull over 1s contracción en las de 12'),
-  E('Jalón abierto al mentón','12;10;10'),
-  E('Remo abierto máquina','3x10'),
-  E('Face pull','15|1s contracción;2x12|1s contracción'),
-  E('Posterior en máquina aperturas','2x15;2x12')]),
- D('Bíceps y Tríceps','',[
-  ...B('Tríceps cuerda polea','15;12;12','Barra Z polea baja','12;10;10'),
-  ...B('Curl martillo','10;10;8','Tríceps barra recta polea','12;12;10'),
-  ...B('Fondos tríceps máquina','10;10;8;8','Curl predicador','12;10;10;8')])
-]},
-{id:'orig',label:'Plan original',archive:true,days:[
- D('Pecho y Hombros','',[
-  E('Press mancuernas','15|3s excéntrica + 1s parada;12;10|1s contracción;8'),
-  E('Press de banca','10;10;8;2|puente;2-4|top set;8-12|back off 70%'),
-  E('Press inclinado multipower','12;10;8'),
-  E('Descendente press vertical','6|6 pasadas'),
-  E('Press vertical + Apertura poleas','3x10|superserie'),
-  E('Laterales mancuernas sentado','8;12;15'),
-  E('Descendente laterales','10;15;20|bajando 5kg'),
-  E('Laterales polea baja','2x12')]),
- D('Espalda','',[
-  E('Jalón abierto activación','15;12;10;8;8'),
-  E('Jalón abierto rest pause','3x6'),
-  E('Remo gironda + Pull over','3x10|superserie;10|descendente'),
-  E('Jalón cerrado','10;10;8'),
-  E('Remo mancuerna','12;10;8;8;15|al 70%'),
-  E('Hombro posterior máquina','12;12;8;8')]),
- D('Brazos','',[
-  E('Tirón cuerda tríceps activación','15;12;10'),
-  E('Tirón barra recta tríceps','15;12;10;8;8'),
-  E('Fondos máquina + fondos bancos','3x10|superserie'),
-  E('Polea tríceps tras nuca','3x15'),
-  E('Curl mancuerna palmas adelante','15;12;12'),
-  E('Curl barra Z + martillo unilateral','3x10|superserie'),
-  E('Descendente martillo','10;8;6'),
-  E('Curl bíceps máquina','2x15+12+10|descendente')]),
- D('Piernas','',[
-  E('Extensión cuádriceps activación','20;20;15;12'),
-  E('Sentadilla','10;8;6;2|puente;2-4|top set;10-12|back off'),
-  E('Prensa','15;12;10;10+8+8|descendente'),
-  E('Extensión cuád + curl femoral sentado','3x10|superserie'),
-  E('Curl femoral sentado rest pause','2x8+8'),
-  E('Femoral tumbado descendente','2x15+12+10'),
-  E('Aductores','20;15;12')])
-]}
-];
+/* ============ TABLAS (se importan; no van dentro del código) ============ */
 const DAYCOL=['#d4ff00','#ff4d00','#0088ff','#00e676','#9b4dff'];
 const LEGACY_KEYS=['pecho','espalda','brazos','piernas'];
+const LEGACY_NAMES=[
+ ['Press mancuernas','Press de banca','Press inclinado multipower','Descendente press vertical','Press vertical + Apertura poleas','Laterales mancuernas sentado','Descendente laterales','Laterales polea baja'],
+ ['Jalón abierto activación','Jalón abierto rest pause','Remo gironda + Pull over','Jalón cerrado','Remo mancuerna','Hombro posterior máquina'],
+ ['Tirón cuerda tríceps activación','Tirón barra recta tríceps','Fondos máquina + fondos bancos','Polea tríceps tras nuca','Curl mancuerna palmas adelante','Curl barra Z + martillo unilateral','Descendente martillo','Curl bíceps máquina'],
+ ['Extensión cuádriceps activación','Sentadilla','Prensa','Extensión cuád + curl femoral sentado','Curl femoral sentado rest pause','Femoral tumbado descendente','Aductores']];
 const QUOTES=["Light weight, baby!","Yeah buddy!","Ain't nothin' to it but to do it.","Everybody wants to be a bodybuilder, but nobody wants to lift no heavy-ass weight.","Ain't nothin' but a peanut.","Every day, one more rep.","Don't just wish for it — lift for it."];
+
+// "12", "10|1s contracción", "3x12|nota"  ->  [{r,n}]
+function parseOne(str){
+  str=String(str).trim();
+  const i=str.indexOf('|');
+  let a=(i<0?str:str.slice(0,i)).trim(),note=i<0?'':str.slice(i+1).trim();
+  let c=1;const m=a.match(/^(\d+)\s*x\s*(.+)$/i);
+  if(m){c=Math.min(+m[1],30);a=m[2].trim();}
+  if(!a)return [];
+  const out=[];for(let k=0;k<c;k++)out.push({r:a,n:note});return out;
+}
+const slug=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('t'+Date.now());
+function buildWeek(w,k){
+  if(!w||typeof w!=='object')throw new Error('Semana '+(k+1)+': formato no válido');
+  const label=String(w.nombre||('Semana '+(k+1))).trim();
+  if(!Array.isArray(w.dias)||!w.dias.length)throw new Error('"'+label+'" no tiene días');
+  const days=w.dias.map((d,di)=>{
+    if(!Array.isArray(d.ejercicios)||!d.ejercicios.length)throw new Error('"'+label+'", día '+(di+1)+': no tiene ejercicios');
+    const exs=d.ejercicios.map((e,ei)=>{
+      const name=String(e.nombre||'').trim();
+      if(!name)throw new Error('"'+label+'", día '+(di+1)+', ejercicio '+(ei+1)+': falta el nombre');
+      const ser=Array.isArray(e.series)?e.series:[];
+      const s=[];ser.forEach(x=>{
+        if(x&&typeof x==='object')s.push({r:String(x.r||x.reps||''),n:String(x.n||x.nota||'')});
+        else parseOne(x).forEach(y=>s.push(y));
+      });
+      return {name:name,label:String(e.etiqueta||name),note:String(e.nota||''),bs:e.biserie||0,s:s};
+    });
+    exs.forEach((e,i)=>{if(e.bs){const o=exs.find((x,j)=>j!==i&&x.bs===e.bs);if(o)e.pair=o.label;else e.bs=0}});
+    return {name:String(d.nombre||('Día '+(di+1))),tag:String(d.etiqueta||''),exs:exs};
+  });
+  return {id:String(w.id||slug(label)),label:label,archive:!!w.archivo,days:days};
+}
+function importPlan(raw){
+  let t=String(raw||'').replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'").trim();
+  const i=t.indexOf('{'),j=t.lastIndexOf('}');
+  if(i<0)throw new Error('No parece una tabla. Pega el texto completo que te enviaron.');
+  if(j<i)throw new Error('El texto está incompleto o cortado. Cópialo entero e inténtalo de nuevo.');
+  let d;try{d=JSON.parse(t.slice(i,j+1))}catch(e){throw new Error('El texto está incompleto o cortado. Cópialo entero e inténtalo de nuevo.')}
+  const arr=Array.isArray(d.semanas)?d.semanas:null;
+  if(!arr||!arr.length)throw new Error('La tabla no contiene semanas.');
+  const built=arr.map(buildWeek);
+  let added=0,replaced=0;
+  built.forEach(w=>{const k=S.weeks.findIndex(x=>x.id===w.id);if(k>=0){S.weeks[k]=w;replaced++}else{S.weeks.push(w);added++}});
+  const first=built.filter(w=>!w.archive);
+  S.week=(first.length?first[first.length-1]:built[0]).id;S.day=0;
+  save();
+  return {added:added,replaced:replaced};
+}
 
 /* ============ ESTADO ============ */
 const KEY='gl_v2';
@@ -356,14 +183,15 @@ const fmt=w=>(Math.round(w*100)/100).toString().replace('.',',');
 
 function load(){
   try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-  if(!S||!Array.isArray(S.recs))S={recs:[],floor:{},week:'s5',day:0,migrated:false};
+  if(!S||!Array.isArray(S.recs))S={recs:[],floor:{},weeks:[],week:'',day:0,migrated:false};
+  if(!Array.isArray(S.weeks))S.weeks=[];
+  if(!S.floor)S.floor={};
   if(!S.migrated){migrateLegacy();S.migrated=true;save();}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar (almacenamiento bloqueado)')}}
 function migrateLegacy(){
   try{
     const old=JSON.parse(localStorage.getItem('onas_sets')||'null');
-    const pl=WEEKS.find(w=>w.id==='orig');
     let t=1;
     if(old&&typeof old==='object'){
       Object.keys(old).forEach(dk=>{
@@ -372,7 +200,7 @@ function migrateLegacy(){
         const arr=old[dk];
         const eachEx=(ex,i)=>{
           if(!Array.isArray(ex))return;
-          const name=(di>=0&&pl.days[di].exs[i])?pl.days[di].exs[i].name:'Antiguo '+dk+' #'+(+i+1);
+          const name=(di>=0&&LEGACY_NAMES[di][i])?LEGACY_NAMES[di][i]:'Antiguo '+dk+' #'+(+i+1);
           ex.forEach(s=>{
             const w=num(s&&s.weight),r=num(s&&s.reps);
             if(isNaN(w))return;
@@ -387,7 +215,7 @@ function migrateLegacy(){
       Object.keys(prs).forEach(k=>{
         const m=k.match(/^(.*)_(\d+)$/);if(!m)return;
         const lk=m[1].toLowerCase();const di=LEGACY_KEYS.findIndex(x=>lk.includes(x));
-        const name=(di>=0&&pl.days[di].exs[+m[2]])?pl.days[di].exs[+m[2]].name:null;
+        const name=(di>=0&&LEGACY_NAMES[di][+m[2]])?LEGACY_NAMES[di][+m[2]]:null;
         let v=prs[k];if(v&&typeof v==='object')v=(v.weight!==undefined?v.weight:v.w);v=num(v);
         if(name&&!isNaN(v))S.floor[name]=Math.max(S.floor[name]||0,v);
       });
@@ -399,20 +227,33 @@ function migrateLegacy(){
 const recsOf=name=>S.recs.filter(r=>r.ex===name);
 const lastRec=name=>{const a=recsOf(name);return a.length?a[a.length-1]:null};
 const prOf=name=>{let m=S.floor[name]||0;recsOf(name).forEach(r=>{if(r.w>m)m=r.w});return m};
-const getWeek=()=>WEEKS.find(w=>w.id===S.week)||WEEKS[4];
+const getWeek=()=>{
+  let w=S.weeks.find(x=>x.id===S.week);
+  if(w)return w;
+  const na=S.weeks.filter(x=>!x.archive);
+  return na.length?na[na.length-1]:(S.weeks[S.weeks.length-1]||null);
+};
 const doneCount=loc=>S.recs.filter(r=>r.loc===loc&&r.date===today()).length;
 const locOf=(wid,di,ei)=>wid+'|'+di+'|'+ei;
 
 /* ============ UI PRINCIPAL ============ */
 function renderMain(){
   const wk=getWeek();
+  const list=document.getElementById('list');
+  if(!wk){
+    document.getElementById('wkbtn').innerHTML='Sin tabla';
+    document.getElementById('tabs').innerHTML='';
+    document.getElementById('dayhead').innerHTML='';
+    list.innerHTML=`<div class="ex" style="flex-direction:column;align-items:stretch;gap:14px;padding:22px"><div class="nm" style="font-size:22px">Todavía no tienes ninguna tabla</div><div class="sub" style="font-size:16px;margin:0">Importa la tabla de tu entrenador para empezar a anotar tus pesos.</div><button class="go" onclick="openImport()">Importar tabla</button></div>`;
+    return;
+  }
   if(S.day>=wk.days.length)S.day=0;
   document.getElementById('wkbtn').innerHTML=esc(wk.label)+' <small>▾</small>'+(wk.archive?' <span style="font:600 14px -apple-system,sans-serif;color:var(--mut)">archivo</span>':'');
   document.documentElement.style.setProperty('--dc',DAYCOL[S.day%5]);
   document.getElementById('tabs').innerHTML=wk.days.map((d,i)=>`<button class="tab ${i===S.day?'on':''}" onclick="setDay(${i})">${wk.archive?'':'D'+(i+1)+' · '}${esc(d.name)}</button>`).join('');
   const day=wk.days[S.day];
   document.getElementById('dayhead').innerHTML=`<b>${esc(day.name)}</b><span>${day.tag?esc(day.tag)+' · ':''}${day.exs.length} ejercicios</span>`;
-  document.getElementById('list').innerHTML=day.exs.map((e,i)=>{
+  list.innerHTML=day.exs.map((e,i)=>{
     const loc=locOf(wk.id,S.day,i);
     const dn=doneCount(loc),tot=e.s.length;
     const lr=lastRec(e.name),pr=prOf(e.name);
@@ -434,7 +275,7 @@ function openEx(i){
 }
 function openByName(name){
   let found=null;
-  for(let w=WEEKS.length-1;w>=0&&!found;w--)WEEKS[w].days.forEach(d=>d.exs.forEach(e=>{if(!found&&e.name===name)found=e}));
+  for(let w=S.weeks.length-1;w>=0&&!found;w--)S.weeks[w].days.forEach(d=>d.exs.forEach(e=>{if(!found&&e.name===name)found=e}));
   cur={ex:found||{name:name,label:name,s:[],note:''},loc:'free'};
   initInputs();renderDetail();
   document.getElementById('detail').classList.add('open');
@@ -549,13 +390,47 @@ function renderHist(){
 function openSheet(html){document.getElementById('sh').innerHTML=html;document.getElementById('sheet').classList.add('open')}
 function closeSheet(){document.getElementById('sheet').classList.remove('open')}
 function openWeeks(){
-  openSheet(WEEKS.slice().reverse().map(w=>`<button class="it ${w.id===S.week?'on':''}" onclick="setWeek('${w.id}')">${esc(w.label)}<small>${w.archive?'Plan anterior · tus registros siguen aquí':w.days.length+' días'}</small></button>`).join(''));
+  if(!S.weeks.length){openImport();return}
+  const ord=S.weeks.filter(w=>!w.archive).reverse().concat(S.weeks.filter(w=>w.archive));
+  openSheet(ord.map(w=>`<button class="it ${w.id===S.week?'on':''}" onclick="setWeek('${esc(w.id)}')">${esc(w.label)}<small>${w.archive?'Archivo · tus registros siguen aquí':w.days.length+(w.days.length===1?' día':' días')}</small></button>`).join(''));
 }
 function setWeek(id){S.week=id;S.day=0;closeSheet();renderMain();window.scrollTo(0,0)}
 function openMenu(){
-  openSheet(`<button class="it" onclick="exportData()">⬇ Guardar copia de seguridad<small>Descarga todos tus registros en un archivo</small></button>
-  <button class="it" onclick="document.getElementById('imp').click()">⬆ Restaurar copia<small>Recupera registros desde un archivo guardado</small></button>
-  <div style="color:var(--mut);font-size:14px;padding:8px 12px">${S.recs.length} series guardadas en este móvil</div>`);
+  openSheet(`<button class="it" onclick="openImport()">⬇ Importar tabla<small>Pega el texto o elige el archivo de tu tabla</small></button>
+  <button class="it" onclick="openManage()">🗂 Gestionar semanas<small>Ver o quitar semanas cargadas</small></button>
+  <button class="it" onclick="exportData()">💾 Guardar copia de seguridad<small>Descarga todos tus registros y tablas en un archivo</small></button>
+  <button class="it" onclick="document.getElementById('imp').click()">♻ Restaurar copia<small>Recupera registros desde un archivo guardado</small></button>
+  <div style="color:var(--mut);font-size:14px;padding:8px 14px">${S.recs.length} series guardadas en este móvil</div>`);
+}
+function openImport(){
+  openSheet(`<div style="font:700 22px -apple-system,sans-serif;padding:4px 4px 6px">Importar tabla</div>
+  <div style="color:var(--mut);font-size:16px;padding:0 4px 10px">Pega aquí el texto de la tabla que te han enviado, o elige el archivo.</div>
+  <textarea id="imptxt" class="ta" placeholder="Pega aquí el texto…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <button class="go" style="margin-top:12px" onclick="doImport()">Importar</button>
+  <button class="it" style="text-align:center;margin-top:6px" onclick="document.getElementById('impplan').click()">Elegir archivo…</button>`);
+}
+function afterImport(r){
+  closeSheet();renderMain();window.scrollTo(0,0);
+  toast('✓ Tabla importada',(r.added+r.replaced)+' semana(s) cargada(s)');
+}
+function doImport(){
+  try{afterImport(importPlan(document.getElementById('imptxt').value))}catch(e){toast(e.message||'No se pudo importar')}
+}
+document.getElementById('impplan').addEventListener('change',function(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=function(){try{afterImport(importPlan(rd.result))}catch(e){toast(e.message||'No se pudo importar')}};
+  rd.readAsText(f);ev.target.value='';
+});
+function openManage(){
+  if(!S.weeks.length){openSheet('<div class="empty" style="padding:12px">No hay semanas cargadas.</div>');return}
+  openSheet('<div style="color:var(--mut);font-size:15px;padding:2px 6px 10px">Quitar una semana no borra tus pesos: los registros se conservan.</div>'+
+  S.weeks.map(w=>`<div class="mrow"><span>${esc(w.label)}${w.archive?' <small>(archivo)</small>':''}</span><button class="mdel" onclick="delWeek('${esc(w.id)}')">Quitar</button></div>`).join(''));
+}
+function delWeek(id){
+  const w=S.weeks.find(x=>x.id===id);if(!w)return;
+  if(!confirm('¿Quitar "'+w.label+'"? Tus pesos guardados se conservan.'))return;
+  S.weeks=S.weeks.filter(x=>x.id!==id);save();renderMain();openManage();
 }
 function exportData(){
   const data={app:'gymlog',version:2,exported:new Date().toISOString(),state:S,legacy:{onas_sets:localStorage.getItem('onas_sets'),onas_prs:localStorage.getItem('onas_prs')}};
@@ -576,7 +451,7 @@ document.getElementById('imp').addEventListener('change',function(ev){
       const d=JSON.parse(rd.result);const st=d.state;
       if(!st||!Array.isArray(st.recs))throw 0;
       if(!confirm('Esto sustituirá los registros actuales ('+S.recs.length+') por los de la copia ('+st.recs.length+'). ¿Seguir?'))return;
-      S=st;S.migrated=true;if(!S.floor)S.floor={};save();closeSheet();renderMain();toast('Copia restaurada');
+      const keepW=S.weeks;S=st;S.migrated=true;if(!S.floor)S.floor={};if(!Array.isArray(S.weeks)||!S.weeks.length)S.weeks=keepW;save();closeSheet();renderMain();toast('Copia restaurada');
     }catch(e){toast('Archivo no válido')}
   };
   rd.readAsText(f);ev.target.value='';
