@@ -400,7 +400,7 @@ function openMenu(){
   <button class="it" onclick="openManage()">🗂 Gestionar semanas<small>Ver o quitar semanas cargadas</small></button>
   <button class="it" onclick="exportData()">💾 Guardar copia de seguridad<small>Descarga todos tus registros y tablas en un archivo</small></button>
   <button class="it" onclick="document.getElementById('imp').click()">♻ Restaurar copia<small>Recupera registros desde un archivo guardado</small></button>
-  <div style="color:var(--mut);font-size:14px;padding:8px 14px">${S.recs.length} series guardadas en este móvil</div>`);
+  <div style="color:var(--mut);font-size:14px;padding:8px 14px">${S.recs.length} series guardadas en este móvil · versión ${APP_VERSION}</div>`);
 }
 function openImport(){
   openSheet(`<div style="font:700 22px -apple-system,sans-serif;padding:4px 4px 6px">Importar tabla</div>
@@ -466,7 +466,27 @@ function toast(msg,sub,gold){
   clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},gold?3200:2000);
 }
 
-load();renderMain();
+/* ============ AUTO-ACTUALIZACIÓN ============ */
+const APP_VERSION='2026-12-02.1';
+function checkUpdate(){
+  try{
+    const last=+(sessionStorage.getItem('gl_chk')||0);
+    if(Date.now()-last<30000)return;
+    sessionStorage.setItem('gl_chk',Date.now());
+    const base=location.pathname;
+    fetch(base+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+      const m=t.match(/const APP_VERSION='([^']+)'/);
+      if(m&&m[1]!==APP_VERSION){
+        const dt=document.getElementById('detail');
+        if(dt&&dt.classList.contains('open'))return; // no interrumpir si estás anotando
+        location.replace(base+'?v='+encodeURIComponent(m[1]));
+      }
+    }).catch(function(){});
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
+
+load();renderMain();checkUpdate();
 </script>
 </body>
 </html>
